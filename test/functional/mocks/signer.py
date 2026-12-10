@@ -73,7 +73,7 @@ def signtx(args):
 
 parser = argparse.ArgumentParser(prog='./signer.py', description='External signer mock')
 parser.add_argument('--fingerprint')
-parser.add_argument('--chain', default='main')
+parser.add_argument('--chain', default='main-btc')
 parser.add_argument('--stdin', action='store_true')
 
 subparsers = parser.add_subparsers(description='Commands', dest='command')

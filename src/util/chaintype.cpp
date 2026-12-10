@@ -13,9 +13,9 @@ std::string ChainTypeToString(ChainType chain)
 {
     switch (chain) {
     case ChainType::MAIN:
-        return "main";
+        return "main-btc";
     case ChainType::TESTNET:
-        return "test";
+        return "test-btc";
     case ChainType::TESTNET4:
         return "testnet4";
     case ChainType::SIGNET:
@@ -28,9 +28,9 @@ std::string ChainTypeToString(ChainType chain)
 
 std::optional<ChainType> ChainTypeFromString(std::string_view chain)
 {
-    if (chain == "main") {
+    if (chain == "main-btc") {
         return ChainType::MAIN;
-    } else if (chain == "test") {
+    } else if (chain == "test-btc") {
         return ChainType::TESTNET;
     } else if (chain == "testnet4") {
         return ChainType::TESTNET4;

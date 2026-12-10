@@ -263,7 +263,7 @@ BOOST_FIXTURE_TEST_CASE(Merge, MergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || GetSetting() | GetSettingsList() | OnlyHasDefaultSectionSetting()
-    BOOST_CHECK_EQUAL(out_sha_hex, "79db02d74e3e193196541b67c068b40ebd0c124a24b3ecbe9cbf7e85b1c4ba7a");
+    BOOST_CHECK_EQUAL(out_sha_hex, "1f3f37d3a791260ce5ac84af262afdb18e4825d7926e6f56308eb03f668634b4");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
