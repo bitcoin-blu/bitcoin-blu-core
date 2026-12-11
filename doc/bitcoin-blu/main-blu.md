@@ -42,6 +42,7 @@ Upstream Blu genesis coinbase uses a BIP34-style height push (`000000`) in `scri
 - Subsidy, halvings, PoW timespan/spacing, and `MAX_MONEY` stay Bitcoin-identical.
 - BIP34, BIP65, BIP66, CSV, and Segwit buried activations at height `0`.
 - Taproot BIP9 deployment `ALWAYS_ACTIVE` from genesis.
+- `MinBIP9WarningHeight = 100000` (temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height) so v32 nodes do not permanently warn `Unknown new rules activated (versionbit 2)` ([bitcoin-blu#16](https://github.com/bitcoin-blu/bitcoin-blu/issues/16)).
 - `nMinimumChainWork` and `defaultAssumeValid` use the Live chain snapshot values (height `58000`), not zero.
 - Checkpoints at Blu heights `11111`, `33333`, `48500` (hashes from upstream).
 - No BIP16 / Taproot script-flag exceptions from Bitcoin history.

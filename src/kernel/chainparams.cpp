@@ -277,7 +277,9 @@ public:
         consensus.BIP66Height = 0;
         consensus.CSVHeight = 0;
         consensus.SegwitHeight = 0;
-        consensus.MinBIP9WarningHeight = 0;
+        // Temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height.
+        // Suppresses "Unknown new rules activated (versionbit 2)" on v32 nodes (bitcoin-blu#16).
+        consensus.MinBIP9WarningHeight = 100000;
         consensus.powLimit = uint256{"00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
         consensus.nPowTargetSpacing = 10 * 60;

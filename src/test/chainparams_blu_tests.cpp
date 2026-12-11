@@ -31,6 +31,8 @@ BOOST_AUTO_TEST_CASE(main_blu_params)
     BOOST_CHECK_EQUAL(HexStr(params->MessageStart()), "f9beb5da");
     BOOST_CHECK_EQUAL(params->GetDefaultPort(), 8343);
     BOOST_CHECK_EQUAL(params->Bech32HRP(), "bb");
+    // Temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height.
+    BOOST_CHECK_EQUAL(consensus.MinBIP9WarningHeight, 100000);
 
     const auto network = GetNetworkForMagic(params->MessageStart());
     BOOST_REQUIRE(network);
