@@ -727,8 +727,9 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     const auto testnet4 = std::make_pair("-testnet4", ArgsManager::ALLOW_ANY);
     const auto regtest = std::make_pair("-regtest", ArgsManager::ALLOW_ANY);
     const auto blu = std::make_pair("-blu", ArgsManager::ALLOW_ANY);
+    const auto testblu = std::make_pair("-testblu", ArgsManager::ALLOW_ANY);
     const auto chain = std::make_pair("-chain", ArgsManager::ALLOW_ANY);
-    test_args.SetupArgs({testnet, testnet4, regtest, blu, chain});
+    test_args.SetupArgs({testnet, testnet4, regtest, blu, testblu, chain});
 
     const char* argv_testnet4[] = {"cmd", "-testnet4"};
     const char* argv_regtest[] = {"cmd", "-regtest"};
@@ -739,6 +740,11 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     const char* argv_blu_testnet4[] = {"cmd", "-blu", "-testnet4"};
     const char* argv_blu_regtest[] = {"cmd", "-blu", "-regtest"};
     const char* argv_blu_chain[] = {"cmd", "-blu", "-chain=main-btc"};
+    const char* argv_testblu[] = {"cmd", "-testblu"};
+    const char* argv_chain_testblu[] = {"cmd", "-chain=test-blu"};
+    const char* argv_testblu_blu[] = {"cmd", "-testblu", "-blu"};
+    const char* argv_testblu_testnet[] = {"cmd", "-testblu", "-testnet"};
+    const char* argv_testblu_chain[] = {"cmd", "-testblu", "-chain=main-btc"};
 
     // regtest in test network section is ignored
     const char* testnetconf = "testnet4=1\nregtest=0\n[testnet4]\nregtest=1";
@@ -775,6 +781,21 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
 
     BOOST_CHECK(test_args.ParseParameters(3, argv_blu_chain, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(2, argv_testblu, error));
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "test-blu");
+
+    BOOST_CHECK(test_args.ParseParameters(2, argv_chain_testblu, error));
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "test-blu");
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_testblu_blu, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_testblu_testnet, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_testblu_chain, error));
     BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
 
     BOOST_CHECK(test_args.ParseParameters(0, argv_testnet4, error));

@@ -451,6 +451,81 @@ public:
 };
 
 /**
+ * Bitcoin-Blu testnet3 (test-blu).
+ */
+class CTestBluParams : public CChainParams {
+public:
+    CTestBluParams(const TestNetOptions& opts)
+    {
+        m_chain_type = ChainType::TESTNET_BLU;
+        consensus.signet_blocks = false;
+        consensus.signet_challenge.clear();
+        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.BIP34Height = 0;
+        consensus.BIP34Hash = uint256{"000000006e5b4222eab7cce9ec5e1cb507152fcf65ebc0ffe555e8114aa11480"};
+        consensus.BIP65Height = 0;
+        consensus.BIP66Height = 0;
+        consensus.CSVHeight = 0;
+        consensus.SegwitHeight = 0;
+        // Temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height.
+        // Same as main-blu (bitcoin-blu#16); upstream test-blu left this at 0.
+        consensus.MinBIP9WarningHeight = 100000;
+        consensus.powLimit = uint256{"00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
+        consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
+        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.fPowAllowMinDifficultyBlocks = true;
+        consensus.enforce_BIP94 = false;
+        consensus.fPowNoRetargeting = false;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
+
+        ApplyDeploymentOptions(opts.dep_opts);
+
+        consensus.nMinimumChainWork = uint256{};
+        consensus.defaultAssumeValid = uint256{};
+
+        pchMessageStart[0] = 0x0b;
+        pchMessageStart[1] = 0x11;
+        pchMessageStart[2] = 0x0a;
+        pchMessageStart[3] = 0x08;
+        nDefaultPort = 18343;
+        nPruneAfterHeight = 1000;
+        m_assumed_blockchain_size = 1;
+        m_assumed_chain_state_size = 1;
+
+        genesis = CreateBluGenesisBlock(1794589074, 1783805895, 0x1d00ffff, 1, 50 * COIN);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"000000006e5b4222eab7cce9ec5e1cb507152fcf65ebc0ffe555e8114aa11480"});
+        assert(genesis.hashMerkleRoot == uint256{"57b495ee87db5e2aa6e7fdd746dc98c0eb5901282829679dfc831829fe41297a"});
+
+        vSeeds.emplace_back("dnsseed-test.bitcoin-02.net.");
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1, 111);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1, 196);
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1, 239);
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x87, 0xCF};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x83, 0x94};
+
+        bech32_hrp = "tt";
+
+        vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_test_blu), std::end(chainparams_seed_test_blu));
+
+        fDefaultConsistencyChecks = false;
+        m_is_mockable_chain = false;
+
+        // Same headers-sync knobs as Bitcoin testnet3 in this tree.
+        m_headers_sync_params = HeadersSyncParams{
+            .commitment_period = 682,
+            .redownload_buffer_size = 14613, // 14613/682 = ~21.4 commitments
+        };
+    }
+};
+
+/**
  * Testnet (v4): public test network which is reset from time to time.
  */
 class CTestNet4Params : public CChainParams {
@@ -818,6 +893,11 @@ std::unique_ptr<const CChainParams> CChainParams::TestNet(const TestNetOptions& 
     return std::make_unique<const CTestNetParams>(options);
 }
 
+std::unique_ptr<const CChainParams> CChainParams::TestBlu(const TestNetOptions& options)
+{
+    return std::make_unique<const CTestBluParams>(options);
+}
+
 std::unique_ptr<const CChainParams> CChainParams::TestNet4(const TestNetOptions& options)
 {
     return std::make_unique<const CTestNet4Params>(options);
@@ -839,6 +919,7 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
     const auto mainnet_msg = CChainParams::Main()->MessageStart();
     const auto mainblu_msg = CChainParams::MainBlu()->MessageStart();
     const auto testnet_msg = CChainParams::TestNet()->MessageStart();
+    const auto testblu_msg = CChainParams::TestBlu()->MessageStart();
     const auto testnet4_msg = CChainParams::TestNet4()->MessageStart();
     const auto regtest_msg = CChainParams::RegTest()->MessageStart();
     const auto signet_msg = CChainParams::SigNet()->MessageStart();
@@ -849,6 +930,8 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
         return ChainType::MAIN_BLU;
     } else if (std::ranges::equal(message, testnet_msg)) {
         return ChainType::TESTNET;
+    } else if (std::ranges::equal(message, testblu_msg)) {
+        return ChainType::TESTNET_BLU;
     } else if (std::ranges::equal(message, testnet4_msg)) {
         return ChainType::TESTNET4;
     } else if (std::ranges::equal(message, regtest_msg)) {

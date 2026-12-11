@@ -117,6 +117,10 @@ static std::string DummyAddress(const CChainParams &params)
         // Temporary placeholder until Qt branding lands (doc/bitcoin-blu/branding.md).
         addr = "bb1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqxxxxxxxx";
         break;
+    case ChainType::TESTNET_BLU:
+        // Temporary placeholder until Qt branding lands (doc/bitcoin-blu/branding.md).
+        addr = "tt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqxxxxxxxx";
+        break;
     case ChainType::SIGNET:
     case ChainType::TESTNET:
     case ChainType::TESTNET4:

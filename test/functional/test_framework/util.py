@@ -525,6 +525,9 @@ def write_config(config_path, *, n, chain, extra_config="", disable_autoconnect=
     elif chain == 'blu':
         chain_name_conf_arg = 'blu'
         chain_name_conf_section = 'main-blu'
+    elif chain == 'test-blu':
+        chain_name_conf_arg = 'testblu'
+        chain_name_conf_section = 'test-blu'
     else:
         chain_name_conf_arg = chain
         chain_name_conf_section = chain

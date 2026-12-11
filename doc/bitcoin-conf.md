@@ -41,8 +41,8 @@ Comments may appear in two ways:
 ### Network specific options
 
 Network specific options can be:
-- placed into sections with headers `[main-btc]` (not `[mainnet]`), `[main-blu]` (Bitcoin-Blu mainnet; also selected with `-blu`), `[test-btc]` (not `[testnet]`, for testnet3), `[testnet4]`, `[signet]` or `[regtest]`;
-- prefixed with a chain name; e.g., `regtest.maxmempool=100` or `main-blu.rpcport=8342`.
+- placed into sections with headers `[main-btc]` (not `[mainnet]`), `[main-blu]` (Bitcoin-Blu mainnet; also selected with `-blu`), `[test-btc]` (not `[testnet]`, for Bitcoin testnet3), `[test-blu]` (Bitcoin-Blu testnet3; also selected with `-testblu`), `[testnet4]`, `[signet]` or `[regtest]`;
+- prefixed with a chain name; e.g., `regtest.maxmempool=100`, `main-blu.rpcport=8342`, or `test-blu.rpcport=18342`.
 
 Network specific options take precedence over non-network specific options.
 If multiple values for the same option are found with the same precedence, the

@@ -180,6 +180,8 @@ public:
     static std::unique_ptr<const CChainParams> MainBlu() { const MainNetOptions opts{}; return MainBlu(opts); }
     static std::unique_ptr<const CChainParams> TestNet(const TestNetOptions& options);
     static std::unique_ptr<const CChainParams> TestNet() { const TestNetOptions opts{}; return TestNet(opts); }
+    static std::unique_ptr<const CChainParams> TestBlu(const TestNetOptions& options);
+    static std::unique_ptr<const CChainParams> TestBlu() { const TestNetOptions opts{}; return TestBlu(opts); }
     static std::unique_ptr<const CChainParams> TestNet4(const TestNetOptions& options);
     static std::unique_ptr<const CChainParams> TestNet4() { const TestNetOptions opts{}; return TestNet4(opts); }
 

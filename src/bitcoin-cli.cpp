@@ -434,6 +434,8 @@ private:
             return " testnet4";
         case ChainType::TESTNET:
             return " testnet";
+        case ChainType::TESTNET_BLU:
+            return " test-blu";
         case ChainType::SIGNET:
             return " signet";
         case ChainType::REGTEST:

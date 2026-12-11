@@ -6,7 +6,7 @@ Source of network constants: [bitcoin-blu/bitcoin-blu](https://github.com/bitcoi
 
 Prerequisite: `doc/bitcoin-blu/btc-chain-name.md` (`main-btc` / `test-btc` names).
 
-`test-blu` and other Blu networks are out of scope for this feature.
+`test-blu` and other Blu networks are out of scope for this feature. Spec for test-blu: `doc/bitcoin-blu/test-blu.md`.
 
 ## Goal
 
@@ -151,7 +151,7 @@ Also port the upstream test vectors from `56bb917`:
 - Bitcoin `testnet4` / `signet` / `regtest`.
 - Qt branding / icons / network style, kernel `btck_ChainType`, and default Application Support product name — see `doc/bitcoin-blu/branding.md`.
 - Automatic datadir migration (documentation only).
-- `test-blu` or Blu-regtest (follow-up).
+- `test-blu` or Blu-regtest (follow-up; see `doc/bitcoin-blu/test-blu.md`).
 
 ## Test plan
 

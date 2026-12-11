@@ -18,6 +18,8 @@ std::string ChainTypeToString(ChainType chain)
         return "main-blu";
     case ChainType::TESTNET:
         return "test-btc";
+    case ChainType::TESTNET_BLU:
+        return "test-blu";
     case ChainType::TESTNET4:
         return "testnet4";
     case ChainType::SIGNET:
@@ -36,6 +38,8 @@ std::optional<ChainType> ChainTypeFromString(std::string_view chain)
         return ChainType::MAIN_BLU;
     } else if (chain == "test-btc") {
         return ChainType::TESTNET;
+    } else if (chain == "test-blu") {
+        return ChainType::TESTNET_BLU;
     } else if (chain == "testnet4") {
         return ChainType::TESTNET4;
     } else if (chain == "signet") {

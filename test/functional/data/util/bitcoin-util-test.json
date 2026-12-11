@@ -45,6 +45,13 @@
   },
   {
     "exec": "./bitcoin-util",
+    "args": ["-testblu", "getchainparams"],
+    "return_code": 0,
+    "output_cmp": "getchainparams-test-blu.json",
+    "description": "getchainparams returns test-blu info"
+  },
+  {
+    "exec": "./bitcoin-util",
     "args": ["-regtest", "getchainparams"],
     "return_code": 0,
     "output_cmp": "getchainparams-regtest.json",

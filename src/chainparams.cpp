@@ -148,6 +148,11 @@ std::unique_ptr<const CChainParams> CreateChainParams(const ArgsManager& args, c
         ReadTestNetArgs(args, opts);
         return CChainParams::TestNet(opts);
     }
+    case ChainType::TESTNET_BLU: {
+        auto opts = CChainParams::TestNetOptions{};
+        ReadTestNetArgs(args, opts);
+        return CChainParams::TestBlu(opts);
+    }
     case ChainType::TESTNET4: {
         auto opts = CChainParams::TestNetOptions{};
         ReadTestNetArgs(args, opts);

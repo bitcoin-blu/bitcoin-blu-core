@@ -31,7 +31,8 @@ static const std::string MESSAGE_MAGIC_BLU = "Bitcoin-Blu Signed Msg:\n";
 
 static const std::string& MessageMagicForChain()
 {
-    return Params().GetChainType() == ChainType::MAIN_BLU ? MESSAGE_MAGIC_BLU : MESSAGE_MAGIC;
+    const ChainType chain = Params().GetChainType();
+    return (chain == ChainType::MAIN_BLU || chain == ChainType::TESTNET_BLU) ? MESSAGE_MAGIC_BLU : MESSAGE_MAGIC;
 }
 
 MessageVerificationResult MessageVerify(
