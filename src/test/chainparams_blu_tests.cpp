@@ -34,6 +34,18 @@ BOOST_AUTO_TEST_CASE(main_blu_params)
     // Temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height.
     BOOST_CHECK_EQUAL(consensus.MinBIP9WarningHeight, 100000);
 
+    BOOST_CHECK_EQUAL(params->Checkpoints().GetHeight(), 59977);
+    BOOST_CHECK_EQUAL(params->Checkpoints().mapCheckpoints.at(59977).GetHex(),
+                      "000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae");
+
+    const auto assumeutxo = params->AssumeutxoForHeight(59977);
+    BOOST_REQUIRE(assumeutxo);
+    BOOST_CHECK_EQUAL(assumeutxo->blockhash.GetHex(),
+                      "000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae");
+    BOOST_CHECK_EQUAL(assumeutxo->hash_serialized.ToString(),
+                      "bce3f91e413d273f0919f6bd728973cf0975e7874f24fc9b39200704c7f53af1");
+    BOOST_CHECK_EQUAL(assumeutxo->m_chain_tx_count, 109061);
+
     const auto network = GetNetworkForMagic(params->MessageStart());
     BOOST_REQUIRE(network);
     BOOST_CHECK(*network == ChainType::MAIN_BLU);

@@ -1141,8 +1141,8 @@ BOOST_FIXTURE_TEST_CASE(util_ChainMerge, ChainMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <output>
-    // Updated when -blu was added to GetChainArg mutual-exclusion error text.
-    BOOST_CHECK_EQUAL(out_sha_hex, "60b746a4e4dc40197de69ea8778d66825257f9df1c1c7d68412e2dceb7370d72");
+    // Updated when -testblu / chain-merge mutual-exclusion text changed.
+    BOOST_CHECK_EQUAL(out_sha_hex, "6b45b03277f257056c8d190f0a175ca45ec5e979c6565a5f51f7f53a1b44da7b");
 }
 
 BOOST_AUTO_TEST_CASE(util_ReadWriteSettings)

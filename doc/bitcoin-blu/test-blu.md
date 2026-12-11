@@ -49,7 +49,7 @@ Upstream Blu genesis coinbase uses a BIP34-style height push (`000000`) in `scri
 | HRP | `bb` | `tt` | `tb` |
 | P2PKH / P2SH / WIF | `0x19` / `0x56` / `0xbc` | `0x6f` / `0xc4` / `0xef` | `0x6f` / `0xc4` / `0xef` |
 | Checkpoints | yes (main-blu snapshot) | none | Bitcoin’s |
-| Min chain work / assumevalid | height-58000 snapshot | zeros (keep) | non-zero |
+| Min chain work / assumevalid | height-59977 snapshot | zeros (keep) | non-zero |
 
 Merkle root matches main-blu (`57b495ee…297a`): same coinbase script and reward; only time and nonce change the block hash.
 

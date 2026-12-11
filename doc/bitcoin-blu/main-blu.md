@@ -43,8 +43,9 @@ Upstream Blu genesis coinbase uses a BIP34-style height push (`000000`) in `scri
 - BIP34, BIP65, BIP66, CSV, and Segwit buried activations at height `0`.
 - Taproot BIP9 deployment `ALWAYS_ACTIVE` from genesis.
 - `MinBIP9WarningHeight = 100000` (temporary until Blu miners stop signalling Taproot bit 2; re-evaluate before that height) so v32 nodes do not permanently warn `Unknown new rules activated (versionbit 2)` ([bitcoin-blu#16](https://github.com/bitcoin-blu/bitcoin-blu/issues/16)).
-- `nMinimumChainWork` and `defaultAssumeValid` use the Live chain snapshot values (height `58000`), not zero.
-- Checkpoints at Blu heights `11111`, `33333`, `48500` (hashes from upstream).
+- `nMinimumChainWork` and `defaultAssumeValid` use the Live chain snapshot values (height `59977`), not zero.
+- Checkpoints at Blu heights `11111`, `33333`, `48500` (hashes from upstream) plus `59977`.
+- Assumeutxo snapshot at height `59977` (hash from local `dumptxoutset`).
 - No BIP16 / Taproot script-flag exceptions from Bitcoin history.
 
 ## Design choices for this repo
@@ -56,7 +57,7 @@ Upstream Blu genesis coinbase uses a BIP34-style height push (`000000`) in `scri
 | Datadir | `blu/` under the data directory. Do not reuse Bitcoin’s empty base datadir. |
 | Convenience flag | `-blu` equivalent to `-chain=main-blu` (same mutual-exclusion pattern as `-testnet4`). |
 | Fixed seeds | Own Blu seed inputs and compiled array (do not reuse Bitcoin `chainparams_seed_main`). See Seeds below. |
-| `nMinimumChainWork` / `defaultAssumeValid` | Set from a synced local Blu node (scanned 2026-12-10). See Live chain snapshot below. |
+| `nMinimumChainWork` / `defaultAssumeValid` | Set from a synced local Blu node (refreshed 2026-12-11 to height `59977`). See Live chain snapshot below. |
 | Qt / product branding | Out of this PR. Tracked in `doc/bitcoin-blu/branding.md`. |
 | Default app datadir name | Out of this PR (whether `Bitcoin` vs `Bitcoin-Blu` Application Support). Tracked in `doc/bitcoin-blu/branding.md`. |
 | Kernel C API (`btck_ChainType`) | Defer. Tracked in `doc/bitcoin-blu/branding.md`. |
@@ -89,7 +90,8 @@ Upstream Blu genesis coinbase uses a BIP34-style height push (`000000`) in `scri
 - `nPruneAfterHeight = 100000` (same as upstream Blu main / Bitcoin main).
 - Headers-sync params: use the same production mainnet-style `HeadersSyncParams` as Bitcoin `CMainParams` in this tree (upstream Blu v28 had no separate headers-sync struct).
 - Assumed chain sizes: measured 2026-12-10 ≈ 66 MiB blocks / ≈ 2 MiB chainstate. Use **about 2× today** → guide operators with ~132 MiB / ~4 MiB; set integer GiB fields `m_assumed_blockchain_size = 1` and `m_assumed_chain_state_size = 1` (covers 2× today; not Bitcoin mainnet’s multi‑hundred‑GiB guesses).
-- `chainTxData`: fill from scanned `getchaintxstats 4096` (see Live chain snapshot). No assumeutxo entries in the first PR (upstream Blu left them commented out).
+- `chainTxData`: fill from scanned `getchaintxstats 4096` (see Live chain snapshot).
+- `m_assumeutxo_data`: height `59977` entry from local `dumptxoutset` (see Live chain snapshot).
 
 ### 3. Wallet and signing
 
@@ -185,21 +187,38 @@ No Blu-regtest in this PR. Prefer unit tests and `getchainparams` / config / key
 
 ## Live chain snapshot
 
-Scanned on this Mac from a synced `bitcoinblu-cli` node (`/Satoshi:28.3.3/`, datadir `~/Library/Application Support/Bitcoin-Blu`), 2026-12-10:
+Scanned on this Mac from a synced `bitcoinblu-cli` node (`/Satoshi:28.3.3/`, datadir `~/Library/Application Support/Bitcoin-Blu`), 2026-12-10; assumevalid refreshed 2026-12-11:
 
 | Field | Value (first scan / refresh) |
 | --- | --- |
-| Tip height | `59962` → later `59964` |
+| Tip height | `59962` → later `59964` → `59980` (at assumevalid refresh) |
 | Tip hash (at assumevalid planning) | `000000000000000a746266126e0b25c9cf4da0a63d761f9696812cb5787eacd9` |
 | Tip `chainwork` (height `59962`) | `00000000000000000000000000000000000000000000026ece39ed01024a8d0b` |
 | Difficulty | `~8.26e7` |
 
-**Accepted** assumevalid / min-work (buried ~2k blocks behind tip at planning time):
+**Accepted** assumevalid / min-work (height `59977`):
 
 | Param | Value |
 | --- | --- |
-| `nMinimumChainWork` | `00000000000000000000000000000000000000000000024fbe4c64940d9a32e4` (work at height `58000`) |
-| `defaultAssumeValid` | `000000000000005463ee52e8ef556afbbb108afd418f27655b0036e76454900c` (hash at height `58000`) |
+| `nMinimumChainWork` | `00000000000000000000000000000000000000000000026f1818392e40d9358a` (work at height `59977`) |
+| `defaultAssumeValid` | `000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae` (hash at height `59977`) |
+
+**Accepted** checkpoints:
+
+| Height | Hash |
+| --- | --- |
+| `11111` | `000000000005479abe17ce54fad6c1b127b3afd63569fa58ed9678fac972970c` |
+| `33333` | `00000000000000cdb8a858898d8b0e1635a5b53e72a8e4d6f25f6929d1fb904a` |
+| `48500` | `000000000000000430e48c7a3fdc279c6ea903c3cf82c7fa9285486d5c5f7b62` |
+| `59977` | `000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae` |
+
+**Accepted** assumeutxo (from `dumptxoutset` at height `59977`):
+
+| Field | Value |
+| --- | --- |
+| `hash_serialized` / `txoutset_hash` | `bce3f91e413d273f0919f6bd728973cf0975e7874f24fc9b39200704c7f53af1` |
+| `m_chain_tx_count` / `nchaintx` | `109061` |
+| `blockhash` | `000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae` |
 
 **Accepted** `chainTxData` from `getchaintxstats 4096` (refreshed same day; tip height `59964`):
 
@@ -257,7 +276,7 @@ Default product datadir naming (`Bitcoin` vs `Bitcoin-Blu`) is separate and defe
 ## Suggested implementation order
 
 1. `ChainType::MAIN_BLU` + string + `LIST_CHAIN_NAMES` + `-blu` + base params (`blu/`, RPC `8342`).
-2. Full `CMainBluParams` + factories + magic mapping + `IsTestChain` fix + height-58000 work/assumevalid + Blu seed header (5 curated peers).
+2. Full `CMainBluParams` + factories + magic mapping + `IsTestChain` fix + height-59977 work/assumevalid + Blu seed header (5 curated peers).
 3. Global `DecodeDestination` length gate (`56bb917` final rule) + key_io / validateaddress vectors.
 4. Unit tests for genesis/params/selection/`-blu`.
 5. Wallet: default `4353123h`, still accept `0h` + signmessage magic.
@@ -271,7 +290,7 @@ Default product datadir naming (`Bitcoin` vs `Bitcoin-Blu`) is separate and defe
 | Datadir subdirectory | `blu` |
 | CLI flag | ship `-blu` |
 | Fixed seeds | own Blu seed file; upstream 3 + 2 scanned `:8343` peers |
-| Work / assumevalid | height `58000` values from local synced node |
+| Work / assumevalid | height `59977` values from local synced node |
 | Assumed sizes | ~2× today’s disk (~132 MiB / ~4 MiB guide); GiB fields `1` / `1` |
 | Qt / kernel / app datadir name | deferred to `branding.md` |
 | Upstream migration | docs only — no automatic relocate |

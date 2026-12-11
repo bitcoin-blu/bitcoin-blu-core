@@ -295,8 +295,8 @@ public:
 
         ApplyDeploymentOptions(opts.dep_opts);
 
-        consensus.nMinimumChainWork = uint256{"00000000000000000000000000000000000000000000024fbe4c64940d9a32e4"}; // height 58000
-        consensus.defaultAssumeValid = uint256{"000000000000005463ee52e8ef556afbbb108afd418f27655b0036e76454900c"}; // height 58000
+        consensus.nMinimumChainWork = uint256{"00000000000000000000000000000000000000000000026f1818392e40d9358a"}; // height 59977
+        consensus.defaultAssumeValid = uint256{"000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae"}; // height 59977
 
         pchMessageStart[0] = 0xf9;
         pchMessageStart[1] = 0xbe;
@@ -326,6 +326,24 @@ public:
 
         fDefaultConsistencyChecks = false;
         m_is_mockable_chain = false;
+
+        checkpointData = {
+            {
+                {11111, uint256{"000000000005479abe17ce54fad6c1b127b3afd63569fa58ed9678fac972970c"}},
+                {33333, uint256{"00000000000000cdb8a858898d8b0e1635a5b53e72a8e4d6f25f6929d1fb904a"}},
+                {48500, uint256{"000000000000000430e48c7a3fdc279c6ea903c3cf82c7fa9285486d5c5f7b62"}},
+                {59977, uint256{"000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae"}},
+            }
+        };
+
+        m_assumeutxo_data = {
+            {
+                .height = 59'977,
+                .hash_serialized = AssumeutxoHash{uint256{"bce3f91e413d273f0919f6bd728973cf0975e7874f24fc9b39200704c7f53af1"}},
+                .m_chain_tx_count = 109061,
+                .blockhash = uint256{"000000000000002ba3f50321a728278256912e7b8cb72e8073e5b25c0ec66bae"},
+            }
+        };
 
         chainTxData = ChainTxData{
             // Data from RPC: getchaintxstats 4096 000000000000002c9d8c4033e47dcf857140f36504c6b2da77a8b6b017bff1e4
