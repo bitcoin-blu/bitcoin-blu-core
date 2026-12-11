@@ -6,7 +6,7 @@ Source of network constants: [bitcoin-blu/bitcoin-blu](https://github.com/bitcoi
 
 Prerequisite: `doc/bitcoin-blu/btc-chain-name.md` (`main-btc` / `test-btc` names).
 
-`test-blu` and other Blu networks are out of scope for this feature. Spec for test-blu: `doc/bitcoin-blu/test-blu.md`.
+`test-blu` is specified in `doc/bitcoin-blu/test-blu.md`. Blu-testnet4, Blu-signet, and Blu-regtest are intentionally out of scope (see `doc/bitcoin-blu/compare-28.3.3-vs-32.1.md`).
 
 ## Goal
 

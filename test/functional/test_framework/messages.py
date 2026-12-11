@@ -91,6 +91,8 @@ TX_MAX_STANDARD_VERSION = 3
 MAGIC_BYTES = {
     "mainnet": b"\xf9\xbe\xb4\xd9",
     "main-blu": b"\xf9\xbe\xb5\xda",
+    # Datadir subdirectory / test framework chain name for main-blu
+    "blu": b"\xf9\xbe\xb5\xda",
     "test-blu": b"\x0b\x11\x0a\x08",
     "testnet4": b"\x1c\x16\x3f\x28",
     "regtest": b"\xfa\xbf\xb5\xda",
@@ -1960,6 +1962,40 @@ class msg_feature:
 
     def __repr__(self):
         return f"msg_feature(feature_id={self.feature_id}, data={self.feature_data.hex()})"
+
+
+class msg_askbbluinfo:
+    __slots__ = ("info",)
+    msgtype = b"askbbluinfo"
+
+    def __init__(self, info=""):
+        self.info = info
+
+    def deserialize(self, f):
+        self.info = deser_string(f).decode("utf-8", "replace")
+
+    def serialize(self):
+        return ser_string(self.info.encode())
+
+    def __repr__(self):
+        return f"msg_askbbluinfo(info={self.info!r})"
+
+
+class msg_sendbbluinfo:
+    __slots__ = ("info",)
+    msgtype = b"sendbbluinfo"
+
+    def __init__(self, info=""):
+        self.info = info
+
+    def deserialize(self, f):
+        self.info = deser_string(f).decode("utf-8", "replace")
+
+    def serialize(self):
+        return ser_string(self.info.encode())
+
+    def __repr__(self):
+        return f"msg_sendbbluinfo(info={self.info!r})"
 
 
 class TestFrameworkScript(unittest.TestCase):

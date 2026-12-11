@@ -415,6 +415,10 @@ struct Peer {
      * timestamp the peer sent in the version message. */
     std::atomic<std::chrono::seconds> m_time_offset{0s};
 
+    /** Bbluinfo string received from peer (for RPC listbbluinfo). */
+    mutable Mutex m_bbluinfo_mutex;
+    std::string m_bbluinfo_received GUARDED_BY(m_bbluinfo_mutex);
+
     explicit Peer(NodeId id, ServiceFlags our_services, bool is_inbound)
         : m_id{id}
         , m_our_services{our_services}
@@ -1957,6 +1961,10 @@ bool PeerManagerImpl::GetNodeStateStats(NodeId nodeid, CNodeStateStats& stats) c
         }
     }
     stats.time_offset = peer->m_time_offset;
+    {
+        LOCK(peer->m_bbluinfo_mutex);
+        stats.bbluinfo = peer->m_bbluinfo_received;
+    }
 
     return true;
 }
@@ -5211,6 +5219,40 @@ void PeerManagerImpl::ProcessMessage(Peer& peer, CNode& pfrom, const std::string
         if (auto tx_relay = peer.GetTxRelay(); tx_relay != nullptr) {
             LOCK(tx_relay->m_tx_inventory_mutex);
             tx_relay->m_send_mempool = true;
+        }
+        return;
+    }
+
+    if (msg_type == NetMsgType::ASKBBLUINFO) {
+        if (m_chainparams.GetChainType() != ChainType::MAIN_BLU || !m_opts.bbluinfo) {
+            return;
+        }
+        LogDebug(BCLog::NET, "received askbbluinfo from peer=%d\n", pfrom.GetId());
+        LogDebug(BCLog::NET, "sending sendbbluinfo to peer=%d: %s\n", pfrom.GetId(),
+                 m_opts.bbluinfo->empty() ? "(empty)" : *m_opts.bbluinfo);
+        MakeAndPushMessage(pfrom, NetMsgType::SENDBBLUINFO, *m_opts.bbluinfo);
+        return;
+    }
+
+    if (msg_type == NetMsgType::SENDBBLUINFO) {
+        if (m_chainparams.GetChainType() != ChainType::MAIN_BLU) {
+            return;
+        }
+        std::string received_bbluinfo;
+        if (!vRecv.empty()) {
+            try {
+                vRecv >> LIMITED_STRING(received_bbluinfo, MAX_BBLUINFO_LENGTH);
+                LogDebug(BCLog::NET, "received sendbbluinfo from peer=%d: %s\n", pfrom.GetId(),
+                         received_bbluinfo.empty() ? "(empty)" : received_bbluinfo);
+                LOCK(peer.m_bbluinfo_mutex);
+                peer.m_bbluinfo_received = std::move(received_bbluinfo);
+            } catch (const std::ios_base::failure&) {
+                LogDebug(BCLog::NET, "failed to deserialize bbluinfo from peer=%d\n", pfrom.GetId());
+            }
+        } else {
+            LogDebug(BCLog::NET, "received sendbbluinfo from peer=%d: (empty message)\n", pfrom.GetId());
+            LOCK(peer.m_bbluinfo_mutex);
+            peer.m_bbluinfo_received.clear();
         }
         return;
     }

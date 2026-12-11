@@ -46,4 +46,7 @@ Do **not** auto-migrate chain data; documentation only (decided for main-blu).
 ## Related
 
 - `doc/bitcoin-blu/main-blu.md` — chain implementation
+- `doc/bitcoin-blu/test-blu.md` — test-blu implementation
 - `doc/bitcoin-blu/btc-chain-name.md` — `main-btc` / `test-btc` rename
+- `doc/bitcoin-blu/compare-28.3.3-vs-32.1.md` — feature comparison vs upstream 28.3.3
+- `doc/bitcoin-blu/bbluinfo.md` — P2P/RPC `bbluinfo` port

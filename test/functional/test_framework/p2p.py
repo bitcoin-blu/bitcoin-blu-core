@@ -36,7 +36,9 @@ from test_framework.messages import (
     MAX_HEADERS_RESULTS,
     msg_addr,
     msg_addrv2,
+    msg_askbbluinfo,
     msg_block,
+    msg_sendbbluinfo,
     MSG_BLOCK,
     msg_blocktxn,
     msg_cfcheckpt,
@@ -120,6 +122,7 @@ GETDATA_TX_INTERVAL = 60
 MESSAGEMAP = {
     b"addr": msg_addr,
     b"addrv2": msg_addrv2,
+    b"askbbluinfo": msg_askbbluinfo,
     b"block": msg_block,
     b"blocktxn": msg_blocktxn,
     b"cfcheckpt": msg_cfcheckpt,
@@ -149,6 +152,7 @@ MESSAGEMAP = {
     b"sendaddrv2": msg_sendaddrv2,
     b"sendcmpct": msg_sendcmpct,
     b"sendheaders": msg_sendheaders,
+    b"sendbbluinfo": msg_sendbbluinfo,
     b"sendtxrcncl": msg_sendtxrcncl,
     b"tx": msg_tx,
     b"verack": msg_verack,
@@ -540,6 +544,7 @@ class P2PInterface(P2PConnection):
 
     def on_addr(self, message): pass
     def on_addrv2(self, message): pass
+    def on_askbbluinfo(self, message): pass
     def on_block(self, message): pass
     def on_blocktxn(self, message): pass
     def on_cfcheckpt(self, message): pass
@@ -562,6 +567,7 @@ class P2PInterface(P2PConnection):
     def on_notfound(self, message): pass
     def on_pong(self, message): pass
     def on_sendaddrv2(self, message): pass
+    def on_sendbbluinfo(self, message): pass
     def on_sendcmpct(self, message): pass
     def on_sendheaders(self, message): pass
     def on_sendtxrcncl(self, message): pass

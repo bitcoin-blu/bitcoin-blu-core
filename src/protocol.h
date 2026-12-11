@@ -268,6 +268,14 @@ inline constexpr const char* SENDTXRCNCL{"sendtxrcncl"};
  * BIP 434 Peer feature negotiation
  */
 inline constexpr const char* FEATURE{"feature"};
+/**
+ * Ask bbluinfo message (request). Used on main-blu.
+ */
+inline constexpr const char* ASKBBLUINFO{"askbbluinfo"};
+/**
+ * Send bbluinfo message (response). Used on main-blu.
+ */
+inline constexpr const char* SENDBBLUINFO{"sendbbluinfo"};
 }; // namespace NetMsgType
 
 /** All known message types (see above). Keep this in the same order as the list of messages above. */
@@ -308,6 +316,8 @@ inline const std::array ALL_NET_MESSAGE_TYPES{std::to_array<std::string>({
     NetMsgType::WTXIDRELAY,
     NetMsgType::SENDTXRCNCL,
     NetMsgType::FEATURE,
+    NetMsgType::ASKBBLUINFO,
+    NetMsgType::SENDBBLUINFO,
 })};
 
 inline constexpr size_t MAX_FEATUREID_LENGTH{80};

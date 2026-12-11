@@ -69,7 +69,12 @@ struct CNodeStateStats {
     ServiceFlags their_services;
     int64_t presync_height{-1};
     std::chrono::seconds time_offset{0};
+    /** Bbluinfo string received from peer (main-blu); empty if none received yet. */
+    std::string bbluinfo;
 };
+
+/** Maximum length of a -bbluinfo / sendbbluinfo string. */
+inline constexpr size_t MAX_BBLUINFO_LENGTH{256};
 
 struct PeerManagerInfo {
     struct InvBucketInfo {
@@ -109,6 +114,8 @@ public:
         bool private_broadcast{DEFAULT_PRIVATE_BROADCAST};
         //! Maximum per-second rate for sending transaction inventory to peers.
         unsigned int tx_send_rate{DEFAULT_TX_SEND_RATE};
+        /** Local bbluinfo reply string when set (main-blu only). Unset = do not reply to askbbluinfo. */
+        std::optional<std::string> bbluinfo;
     };
 
     static std::unique_ptr<PeerManager> make(CConnman& connman, AddrMan& addrman,

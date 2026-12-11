@@ -693,6 +693,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
                    ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
     argsman.AddArg("-printpriority", strprintf("Log transaction fee rate in %s/kvB when mining blocks (default: %u)", CURRENCY_UNIT, DEFAULT_PRINT_MODIFIED_FEE), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
     argsman.AddArg("-uacomment=<cmt>", "Append comment to the user agent string", ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
+    argsman.AddArg("-bbluinfo=<str>", strprintf("String to respond with when peers request bbluinfo on main-blu (e.g. donation address, max %u bytes)", MAX_BBLUINFO_LENGTH), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
 
     SetupChainParamsBaseOptions(argsman);
 
@@ -1653,6 +1654,18 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 
     PeerManager::Options peerman_opts{};
     ApplyArgsManOptions(args, peerman_opts);
+
+    if (args.IsArgSet("-bbluinfo") && !args.IsArgNegated("-bbluinfo")) {
+        if (chainparams.GetChainType() != ChainType::MAIN_BLU) {
+            return InitError(_("bbluinfo is only available with -blu / -chain=main-blu."));
+        }
+        std::string bbluinfo{args.GetArg("-bbluinfo", "")};
+        if (bbluinfo.size() > MAX_BBLUINFO_LENGTH) {
+            return InitError(strprintf(_("bbluinfo string length (%i) exceeds maximum length (%i)."),
+                                       bbluinfo.size(), MAX_BBLUINFO_LENGTH));
+        }
+        peerman_opts.bbluinfo = std::move(bbluinfo);
+    }
 
     {
         // Read asmap file if configured or embedded asmap data and initialize

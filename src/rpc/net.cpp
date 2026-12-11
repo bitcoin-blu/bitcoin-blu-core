@@ -19,6 +19,8 @@
 #include <netaddress.h>
 #include <netbase.h>
 #include <netgroup.h>
+#include <netmessagemaker.h>
+#include <logging.h>
 #include <node/connection_types.h>
 #include <node/context.h>
 #include <node/protocol_version.h>
@@ -1089,6 +1091,126 @@ static RPCMethod addpeeraddress()
     };
 }
 
+static void EnsureMainBluForBbluinfo()
+{
+    if (Params().GetChainType() != ChainType::MAIN_BLU) {
+        throw JSONRPCError(RPC_MISC_ERROR, "bbluinfo is only available with -blu / -chain=main-blu");
+    }
+}
+
+static RPCMethod askbbluinfo()
+{
+    return RPCMethod{
+        "askbbluinfo",
+        "Request bbluinfo from a peer.\n"
+        "The peer must be specified by IP address and port.\n"
+        "Use listbbluinfo to check if the response has arrived.\n"
+        "Only available on main-blu (-blu).\n",
+        {
+            {"address", RPCArg::Type::STR, RPCArg::Optional::NO, "The IP address and port of the peer (e.g. \"192.168.0.6:8343\")"},
+        },
+        RPCResult{
+            RPCResult::Type::OBJ, "", "",
+            {
+                {RPCResult::Type::NUM, "id", "Peer index"},
+                {RPCResult::Type::STR, "addr", "Peer address"},
+                {RPCResult::Type::STR, "status", "Status message"},
+            }
+        },
+        RPCExamples{
+            HelpExampleCli("askbbluinfo", "\"192.168.0.6:8343\"")
+            + HelpExampleRpc("askbbluinfo", "\"192.168.0.6:8343\"")
+        },
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue {
+            EnsureMainBluForBbluinfo();
+            NodeContext& node = EnsureAnyNodeContext(request.context);
+            CConnman& connman = EnsureConnman(node);
+
+            const std::string address = request.params[0].get_str();
+            NodeId nodeid = -1;
+            std::string peer_addr;
+
+            std::vector<CNodeStats> vstats;
+            connman.GetNodeStats(vstats);
+            for (const CNodeStats& stats : vstats) {
+                if (stats.m_addr_name == address) {
+                    nodeid = stats.nodeid;
+                    peer_addr = stats.m_addr_name;
+                    break;
+                }
+            }
+            if (nodeid == -1) {
+                throw JSONRPCError(RPC_CLIENT_NODE_NOT_CONNECTED, "Node not found");
+            }
+
+            bool found = connman.ForNode(nodeid, [&](CNode* pnode) {
+                LogDebug(BCLog::NET, "sending askbbluinfo to peer=%d (%s)\n", nodeid, peer_addr);
+                CSerializedNetMsg msg = NetMsg::Make(NetMsgType::ASKBBLUINFO, std::string{});
+                connman.PushMessage(pnode, std::move(msg));
+                return true;
+            });
+
+            if (!found) {
+                throw JSONRPCError(RPC_CLIENT_NODE_NOT_CONNECTED, "Node not found");
+            }
+
+            UniValue ret(UniValue::VOBJ);
+            ret.pushKV("id", nodeid);
+            ret.pushKV("addr", peer_addr);
+            ret.pushKV("status", "Request sent. Use listbbluinfo to check for response.");
+            return ret;
+        },
+    };
+}
+
+static RPCMethod listbbluinfo()
+{
+    return RPCMethod{
+        "listbbluinfo",
+        "List all connected peers and their bbluinfo values (if received).\n"
+        "Only available on main-blu (-blu).\n",
+        {},
+        RPCResult{
+            RPCResult::Type::ARR, "", "",
+            {
+                {RPCResult::Type::OBJ, "", "",
+                {
+                    {RPCResult::Type::NUM, "id", "Peer index"},
+                    {RPCResult::Type::STR, "addr", "Peer address"},
+                    {RPCResult::Type::STR, "bbluinfo", "Bbluinfo string received from peer (empty if not received yet)"},
+                }},
+            }
+        },
+        RPCExamples{
+            HelpExampleCli("listbbluinfo", "")
+            + HelpExampleRpc("listbbluinfo", "")
+        },
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue {
+            EnsureMainBluForBbluinfo();
+            NodeContext& node = EnsureAnyNodeContext(request.context);
+            CConnman& connman = EnsureConnman(node);
+            PeerManager& peerman = EnsurePeerman(node);
+
+            std::vector<CNodeStats> vstats;
+            connman.GetNodeStats(vstats);
+
+            UniValue ret(UniValue::VARR);
+            for (const CNodeStats& stats : vstats) {
+                CNodeStateStats statestats;
+                if (peerman.GetNodeStateStats(stats.nodeid, statestats)) {
+                    UniValue obj(UniValue::VOBJ);
+                    obj.pushKV("id", stats.nodeid);
+                    obj.pushKV("addr", stats.m_addr_name);
+                    obj.pushKV("bbluinfo", statestats.bbluinfo);
+                    ret.push_back(obj);
+                }
+            }
+
+            return ret;
+        },
+    };
+}
+
 static RPCMethod sendmsgtopeer()
 {
     return RPCMethod{
@@ -1321,6 +1443,8 @@ void RegisterNetRPCCommands(CRPCTable& t)
         {"network", &getnodeaddresses},
         {"network", &getaddrmaninfo},
         {"network", &exportasmap},
+        {"network", &askbbluinfo},
+        {"network", &listbbluinfo},
         {"hidden", &addconnection},
         {"hidden", &addpeeraddress},
         {"hidden", &sendmsgtopeer},
