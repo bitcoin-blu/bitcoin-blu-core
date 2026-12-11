@@ -1,6 +1,6 @@
 # BTC chain name
 
-Bitcoin and Bitcoin-Blu will run in the same application. The chain names `main` and `test` do not say which coin they belong to, so Bitcoin's names gain a `-btc` suffix. Bitcoin-Blu names are a later feature.
+Bitcoin and Bitcoin-Blu will run in the same application. The chain names `main` and `test` do not say which coin they belong to, so Bitcoin's names gain a `-btc` suffix. Blu chain names (`main-blu`, `-blu`, `blu/` datadir) are specified in `doc/bitcoin-blu/main-blu.md`.
 
 ## Names
 

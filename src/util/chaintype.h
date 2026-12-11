@@ -11,6 +11,7 @@
 
 enum class ChainType {
     MAIN,
+    MAIN_BLU,
     TESTNET,
     SIGNET,
     REGTEST,

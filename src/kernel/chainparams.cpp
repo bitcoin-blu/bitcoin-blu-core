@@ -6,6 +6,7 @@
 #include <kernel/chainparams.h>
 
 #include <chainparamsseeds.h>
+#include <chainparamsseeds_blu.h>
 #include <consensus/amount.h>
 #include <consensus/merkle.h>
 #include <consensus/params.h>
@@ -71,6 +72,31 @@ static CBlock CreateGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits
     const char* pszTimestamp = "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks";
     const CScript genesisOutputScript = CScript() << "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f"_hex << OP_CHECKSIG;
     return CreateGenesisBlock(pszTimestamp, genesisOutputScript, nTime, nNonce, nBits, nVersion, genesisReward);
+}
+
+/** Bitcoin-Blu mainnet genesis uses a BIP34-style height push in the coinbase scriptSig. */
+static CBlock CreateBluGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
+{
+    const char* pszTimestamp = "24/July/2025 Professional wrestling icon Hulk Hogan dies at 71";
+    const CScript genesisOutputScript = CScript() << "0400aa9d31f160177ff3ab079d8da42cebf91ecc621ffc4c29583a78bcc6e318e54efacf04cd696ac8049b6da39010f56cb6e8c6813f6a6d407a418dbeb7b2914d"_hex << OP_CHECKSIG;
+
+    CMutableTransaction txNew;
+    txNew.version = 1;
+    txNew.vin.resize(1);
+    txNew.vout.resize(1);
+    txNew.vin[0].scriptSig = CScript() << "000000"_hex << 486604799 << CScriptNum(4) << std::vector<unsigned char>((const unsigned char*)pszTimestamp, (const unsigned char*)pszTimestamp + strlen(pszTimestamp));
+    txNew.vout[0].nValue = genesisReward;
+    txNew.vout[0].scriptPubKey = genesisOutputScript;
+
+    CBlock genesis;
+    genesis.nTime = nTime;
+    genesis.nBits = nBits;
+    genesis.nNonce = nNonce;
+    genesis.nVersion = nVersion;
+    genesis.vtx.push_back(MakeTransactionRef(std::move(txNew)));
+    genesis.hashPrevBlock.SetNull();
+    genesis.hashMerkleRoot = BlockMerkleRoot(genesis);
+    return genesis;
 }
 
 void CChainParams::ApplyDeploymentOptions(const DeploymentOptions& opts)
@@ -230,6 +256,86 @@ public:
         m_headers_sync_params = HeadersSyncParams{
             .commitment_period = 649,
             .redownload_buffer_size = 15400, // 15400/649 = ~23.7 commitments
+        };
+    }
+};
+
+/**
+ * Bitcoin-Blu mainnet (main-blu).
+ */
+class CMainBluParams : public CChainParams {
+public:
+    CMainBluParams(const MainNetOptions& opts)
+    {
+        m_chain_type = ChainType::MAIN_BLU;
+        consensus.signet_blocks = false;
+        consensus.signet_challenge.clear();
+        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.BIP34Height = 0;
+        consensus.BIP34Hash = uint256{"0000000043770b6cd3992ee9602eaa941d8a5de392c1f1baf1f55eb9cd898be6"};
+        consensus.BIP65Height = 0;
+        consensus.BIP66Height = 0;
+        consensus.CSVHeight = 0;
+        consensus.SegwitHeight = 0;
+        consensus.MinBIP9WarningHeight = 0;
+        consensus.powLimit = uint256{"00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
+        consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
+        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.fPowAllowMinDifficultyBlocks = false;
+        consensus.enforce_BIP94 = false;
+        consensus.fPowNoRetargeting = false;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
+
+        ApplyDeploymentOptions(opts.dep_opts);
+
+        consensus.nMinimumChainWork = uint256{"00000000000000000000000000000000000000000000024fbe4c64940d9a32e4"}; // height 58000
+        consensus.defaultAssumeValid = uint256{"000000000000005463ee52e8ef556afbbb108afd418f27655b0036e76454900c"}; // height 58000
+
+        pchMessageStart[0] = 0xf9;
+        pchMessageStart[1] = 0xbe;
+        pchMessageStart[2] = 0xb5;
+        pchMessageStart[3] = 0xda;
+        nDefaultPort = 8343;
+        nPruneAfterHeight = 100000;
+        m_assumed_blockchain_size = 1;
+        m_assumed_chain_state_size = 1;
+
+        genesis = CreateBluGenesisBlock(1753427181, 99411666, 0x1d00ffff, 1, 50 * COIN);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"0000000043770b6cd3992ee9602eaa941d8a5de392c1f1baf1f55eb9cd898be6"});
+        assert(genesis.hashMerkleRoot == uint256{"57b495ee87db5e2aa6e7fdd746dc98c0eb5901282829679dfc831829fe41297a"});
+
+        vSeeds.emplace_back("dnsseed.bitcoin-02.net.");
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1, 25); // 0x19
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1, 86); // 0x56
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1, 188);    // 0xbc
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x88, 0xB3, 0x1F};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x88, 0xAF, 0xE5};
+
+        bech32_hrp = "bb";
+
+        vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_main_blu), std::end(chainparams_seed_main_blu));
+
+        fDefaultConsistencyChecks = false;
+        m_is_mockable_chain = false;
+
+        chainTxData = ChainTxData{
+            // Data from RPC: getchaintxstats 4096 000000000000002c9d8c4033e47dcf857140f36504c6b2da77a8b6b017bff1e4
+            .nTime = 1796904991,
+            .tx_count = 108900,
+            .dTxRate = 0.002367405194156583,
+        };
+
+        // Same production mainnet-style headers sync knobs as Bitcoin main in this tree.
+        m_headers_sync_params = HeadersSyncParams{
+            .commitment_period = 649,
+            .redownload_buffer_size = 15400,
         };
     }
 };
@@ -700,6 +806,11 @@ std::unique_ptr<const CChainParams> CChainParams::Main(const MainNetOptions& opt
     return std::make_unique<const CMainParams>(options);
 }
 
+std::unique_ptr<const CChainParams> CChainParams::MainBlu(const MainNetOptions& options)
+{
+    return std::make_unique<const CMainBluParams>(options);
+}
+
 std::unique_ptr<const CChainParams> CChainParams::TestNet(const TestNetOptions& options)
 {
     return std::make_unique<const CTestNetParams>(options);
@@ -724,6 +835,7 @@ std::vector<int> CChainParams::GetAvailableSnapshotHeights() const
 std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
 {
     const auto mainnet_msg = CChainParams::Main()->MessageStart();
+    const auto mainblu_msg = CChainParams::MainBlu()->MessageStart();
     const auto testnet_msg = CChainParams::TestNet()->MessageStart();
     const auto testnet4_msg = CChainParams::TestNet4()->MessageStart();
     const auto regtest_msg = CChainParams::RegTest()->MessageStart();
@@ -731,6 +843,8 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
 
     if (std::ranges::equal(message, mainnet_msg)) {
         return ChainType::MAIN;
+    } else if (std::ranges::equal(message, mainblu_msg)) {
+        return ChainType::MAIN_BLU;
     } else if (std::ranges::equal(message, testnet_msg)) {
         return ChainType::TESTNET;
     } else if (std::ranges::equal(message, testnet4_msg)) {

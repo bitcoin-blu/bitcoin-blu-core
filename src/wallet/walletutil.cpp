@@ -7,6 +7,7 @@
 #include <chainparams.h>
 #include <common/args.h>
 #include <key_io.h>
+#include <util/chaintype.h>
 #include <util/log.h>
 
 namespace wallet {
@@ -67,8 +68,11 @@ WalletDescriptor GenerateWalletDescriptor(const CExtPubKey& master_key, const Ou
     } // no default case, so the compiler can warn about missing cases
     assert(!desc_prefix.empty());
 
-    // Mainnet derives at 0', testnet and regtest derive at 1'
-    if (Params().IsTestChain()) {
+    // Bitcoin mainnet derives at 0', Blu mainnet at SLIP-0044 4353123',
+    // testnet and regtest derive at 1'. Legacy Blu wallets that used 0' still import.
+    if (Params().GetChainType() == ChainType::MAIN_BLU) {
+        desc_prefix += "/4353123h";
+    } else if (Params().IsTestChain()) {
         desc_prefix += "/1h";
     } else {
         desc_prefix += "/0h";

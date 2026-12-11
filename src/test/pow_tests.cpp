@@ -190,6 +190,11 @@ BOOST_AUTO_TEST_CASE(ChainParams_MAIN_sanity)
     sanity_check_chainparams(*m_node.args, ChainType::MAIN);
 }
 
+BOOST_AUTO_TEST_CASE(ChainParams_MAIN_BLU_sanity)
+{
+    sanity_check_chainparams(*m_node.args, ChainType::MAIN_BLU);
+}
+
 BOOST_AUTO_TEST_CASE(ChainParams_REGTEST_sanity)
 {
     sanity_check_chainparams(*m_node.args, ChainType::REGTEST);

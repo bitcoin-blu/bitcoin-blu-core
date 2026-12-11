@@ -1,0 +1,22 @@
+{
+  "chain": "main-blu",
+  "test_chain": false,
+  "genesis": "0000000043770b6cd3992ee9602eaa941d8a5de392c1f1baf1f55eb9cd898be6",
+  "subsidy_halving_interval": 210000,
+  "pow": {
+    "limit": "00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "target_spacing": 600,
+    "difficulty_retarget_interval": 2016,
+    "mindiff_blocks": "no"
+  },
+  "net": {
+    "default_port": 8343,
+    "magic": "f9beb5da",
+    "dns_seeds": [
+      "dnsseed.bitcoin-02.net."
+    ]
+  },
+  "addresses": {
+    "bech32_hrp": "bb"
+  }
+}

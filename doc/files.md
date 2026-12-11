@@ -39,10 +39,13 @@ Windows  | `%LOCALAPPDATA%\Bitcoin\` <sup>[\[1\]](#note1)</sup>
 Chain option                     | Data directory path
 ---------------------------------|------------------------------
 `-chain=main-btc` (default)      | *path_to_datadir*`/`
+`-chain=main-blu` or `-blu`      | *path_to_datadir*`/blu/`
 `-chain=test-btc` or `-testnet`  | *path_to_datadir*`/testnet3/`
 `-chain=testnet4` or `-testnet4` | *path_to_datadir*`/testnet4/`
 `-chain=signet` or `-signet`     | *path_to_datadir*`/signet/`
 `-chain=regtest` or `-regtest`   | *path_to_datadir*`/regtest/`
+
+There is no automatic migration from upstream Bitcoin-Blu installs (which store Blu mainnet data in the base data directory). Move chain data into `blu/` manually before starting with `-blu` / `-chain=main-blu`. See `doc/bitcoin-blu/main-blu.md`.
 
 ## Data directory layout
 

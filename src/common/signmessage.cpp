@@ -6,11 +6,13 @@
 #include <common/signmessage.h>
 
 #include <addresstype.h>
+#include <chainparams.h>
 #include <hash.h>
 #include <key.h>
 #include <key_io.h>
 #include <pubkey.h>
 #include <uint256.h>
+#include <util/chaintype.h>
 #include <util/check.h>
 #include <util/strencodings.h>
 
@@ -25,6 +27,12 @@
  * inadvertently signing a transaction.
  */
 const std::string MESSAGE_MAGIC = "Bitcoin Signed Message:\n";
+static const std::string MESSAGE_MAGIC_BLU = "Bitcoin-Blu Signed Msg:\n";
+
+static const std::string& MessageMagicForChain()
+{
+    return Params().GetChainType() == ChainType::MAIN_BLU ? MESSAGE_MAGIC_BLU : MESSAGE_MAGIC;
+}
 
 MessageVerificationResult MessageVerify(
     const std::string& address,
@@ -76,7 +84,7 @@ bool MessageSign(
 uint256 MessageHash(const std::string& message)
 {
     HashWriter hasher{};
-    hasher << MESSAGE_MAGIC << message;
+    hasher << MessageMagicForChain() << message;
 
     return hasher.GetHash();
 }

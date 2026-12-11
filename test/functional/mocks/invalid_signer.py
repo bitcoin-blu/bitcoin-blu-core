@@ -40,7 +40,7 @@ def getdescriptors(args):
 
 parser = argparse.ArgumentParser(prog='./invalid_signer.py', description='External invalid signer mock')
 parser.add_argument('--fingerprint')
-parser.add_argument('--chain', default='main-btc')
+parser.add_argument('--chain', default='main-btc', choices=['main-btc', 'main-blu', 'test-btc', 'testnet4', 'signet', 'regtest'])
 parser.add_argument('--stdin', action='store_true')
 
 subparsers = parser.add_subparsers(description='Commands', dest='command')

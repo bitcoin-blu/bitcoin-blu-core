@@ -438,6 +438,8 @@ private:
             return " signet";
         case ChainType::REGTEST:
             return " regtest";
+        case ChainType::MAIN_BLU:
+            return " main-blu";
         case ChainType::MAIN:
             return "";
         }

@@ -606,5 +606,48 @@
             "chain": "signet",
             "isPrivkey": false
         }
+    ],
+    [
+        "BKKXLHc4fZxYgnQTdmFVyev1iZzTZL3vPg",
+        "76a914a31c06bd463e3923bc1aadbde48b16976c08071788ac",
+        {
+            "chain": "main-blu",
+            "isPrivkey": false
+        }
+    ],
+    [
+        "bb1qvyq0cc6rahyvsazfdje0twl7ez82ndmungsgvw",
+        "00146100fc6343edc8c874496cb2f5bbfec88ea9b77c",
+        {
+            "chain": "main-blu",
+            "isPrivkey": false,
+            "tryCaseFlip": true
+        }
+    ],
+    [
+        "bb1pfees70edxn",
+        "51024e73",
+        {
+            "chain": "main-blu",
+            "isPrivkey": false,
+            "tryCaseFlip": true
+        }
+    ],
+    [
+        "BB14LgfSwWKJ21wXrQckETydDwjHy5qUQ4",
+        "76a91447dd00000000000000000000000000000000000088ac",
+        {
+            "chain": "main-blu",
+            "isPrivkey": false
+        }
+    ],
+    [
+        "Uxa8xWwkKWnJrA3Dk6fKi3ko3T7mDLrDfmYpEX6RagQi5At15Ux3",
+        "ff778740f88ddcf102aeb81daee289c044c4a4571c4b6f287400f4b8e0b843f8",
+        {
+            "chain": "main-blu",
+            "isCompressed": true,
+            "isPrivkey": true
+        }
     ]
 ]

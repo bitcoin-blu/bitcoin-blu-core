@@ -726,12 +726,19 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     const auto testnet = std::make_pair("-testnet", ArgsManager::ALLOW_ANY);
     const auto testnet4 = std::make_pair("-testnet4", ArgsManager::ALLOW_ANY);
     const auto regtest = std::make_pair("-regtest", ArgsManager::ALLOW_ANY);
-    test_args.SetupArgs({testnet, testnet4, regtest});
+    const auto blu = std::make_pair("-blu", ArgsManager::ALLOW_ANY);
+    const auto chain = std::make_pair("-chain", ArgsManager::ALLOW_ANY);
+    test_args.SetupArgs({testnet, testnet4, regtest, blu, chain});
 
     const char* argv_testnet4[] = {"cmd", "-testnet4"};
     const char* argv_regtest[] = {"cmd", "-regtest"};
     const char* argv_test_no_reg[] = {"cmd", "-testnet4", "-noregtest"};
     const char* argv_both[] = {"cmd", "-testnet4", "-regtest"};
+    const char* argv_blu[] = {"cmd", "-blu"};
+    const char* argv_chain_blu[] = {"cmd", "-chain=main-blu"};
+    const char* argv_blu_testnet4[] = {"cmd", "-blu", "-testnet4"};
+    const char* argv_blu_regtest[] = {"cmd", "-blu", "-regtest"};
+    const char* argv_blu_chain[] = {"cmd", "-blu", "-chain=main-btc"};
 
     // regtest in test network section is ignored
     const char* testnetconf = "testnet4=1\nregtest=0\n[testnet4]\nregtest=1";
@@ -753,6 +760,21 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "testnet4");
 
     BOOST_CHECK(test_args.ParseParameters(3, argv_both, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(2, argv_blu, error));
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-blu");
+
+    BOOST_CHECK(test_args.ParseParameters(2, argv_chain_blu, error));
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-blu");
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_blu_testnet4, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_blu_regtest, error));
+    BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
+
+    BOOST_CHECK(test_args.ParseParameters(3, argv_blu_chain, error));
     BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
 
     BOOST_CHECK(test_args.ParseParameters(0, argv_testnet4, error));
@@ -1098,7 +1120,8 @@ BOOST_FIXTURE_TEST_CASE(util_ChainMerge, ChainMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <output>
-    BOOST_CHECK_EQUAL(out_sha_hex, "d2bb0f1a277bdf1d1957f2639fb1dac972e22616d270680d61dcf360ec7d471c");
+    // Updated when -blu was added to GetChainArg mutual-exclusion error text.
+    BOOST_CHECK_EQUAL(out_sha_hex, "60b746a4e4dc40197de69ea8778d66825257f9df1c1c7d68412e2dceb7370d72");
 }
 
 BOOST_AUTO_TEST_CASE(util_ReadWriteSettings)

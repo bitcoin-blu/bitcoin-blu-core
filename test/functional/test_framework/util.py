@@ -522,6 +522,9 @@ def write_config(config_path, *, n, chain, extra_config="", disable_autoconnect=
     if chain == 'testnet3':
         chain_name_conf_arg = 'testnet'
         chain_name_conf_section = 'test-btc'
+    elif chain == 'blu':
+        chain_name_conf_arg = 'blu'
+        chain_name_conf_section = 'main-blu'
     else:
         chain_name_conf_arg = chain
         chain_name_conf_section = chain
