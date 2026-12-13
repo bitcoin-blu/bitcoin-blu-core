@@ -45,7 +45,18 @@ class ToolUtils(BitcoinTestFramework):
         if testObj["exec"] == "./bitcoin-util":
             execrun = self.bins.util_argv() + testObj["args"]
         elif testObj["exec"] == "./bitcoin-tx":
-            execrun = self.bins.tx_argv() + testObj["args"]
+            # Fixture vectors use Bitcoin mainnet address encoding; product
+            # default chain is main-blu, so select main-btc unless overridden.
+            tx_args = testObj["args"]
+            has_chain = any(
+                a.startswith("-chain=")
+                or a in ("-blu", "-testblu", "-regtest", "-testnet", "-testnet4", "-signet")
+                for a in tx_args
+            )
+            if not has_chain:
+                tx_args = ["-chain=main-btc"] + tx_args
+            execrun = self.bins.tx_argv() + tx_args
+
 
         # Read the input data (if there is any)
         inputData = None

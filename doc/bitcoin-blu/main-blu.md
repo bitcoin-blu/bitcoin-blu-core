@@ -261,7 +261,7 @@ Regenerate when the Blu peer set grows; the short curated list above is enough f
 
 Upstream Bitcoin-Blu stores mainnet data in the **base** datadir (empty path suffix). This app stores main-blu under `blu/`.
 
-**No automatic migration** in code. Document the manual steps for operators upgrading from Bitcoin-Blu (release notes + `doc/files.md` / this file):
+**No automatic migration** in code. Full operator guide: `doc/bitcoin-blu/migrate-28-to-32.1.md`. Summary (release notes + `doc/files.md` / this file):
 
 1. Stop the old node.
 2. Create `<datadir>/blu/`.

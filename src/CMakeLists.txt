@@ -175,6 +175,7 @@ if(ENABLE_WALLET)
       bitcoin_common
       bitcoin_util
     )
+    set_target_properties(bitcoin-wallet PROPERTIES OUTPUT_NAME bitcoinblu-wallet)
     install_binary_component(bitcoin-wallet HAS_MANPAGE)
   endif()
 endif()
@@ -310,10 +311,11 @@ if(BUILD_BITCOIN_BIN)
   )
   add_windows_application_manifest(bitcoin)
   target_link_libraries(bitcoin core_interface bitcoin_common bitcoin_util)
+  set_target_properties(bitcoin PROPERTIES OUTPUT_NAME bitcoinblu)
   install_binary_component(bitcoin HAS_MANPAGE)
 endif()
 
-# Bitcoin Core bitcoind.
+# Bitcoin-Blu daemon (installed as bitcoinblu-d).
 if(BUILD_DAEMON)
   add_executable(bitcoind
     bitcoind.cpp
@@ -326,6 +328,7 @@ if(BUILD_DAEMON)
     bitcoin_node
     $<TARGET_NAME_IF_EXISTS:bitcoin_wallet>
   )
+  set_target_properties(bitcoind PROPERTIES OUTPUT_NAME bitcoinblu-d)
   install_binary_component(bitcoind HAS_MANPAGE)
 endif()
 if(ENABLE_IPC AND BUILD_DAEMON)
@@ -369,6 +372,7 @@ if(BUILD_CLI)
     bitcoin_ipc
     bitcoin_util
   )
+  set_target_properties(bitcoin-cli PROPERTIES OUTPUT_NAME bitcoinblu-cli)
   install_binary_component(bitcoin-cli HAS_MANPAGE)
 endif()
 
@@ -385,6 +389,7 @@ if(BUILD_TX)
     bitcoin_util
     univalue
   )
+  set_target_properties(bitcoin-tx PROPERTIES OUTPUT_NAME bitcoinblu-tx)
   install_binary_component(bitcoin-tx HAS_MANPAGE)
 endif()
 
@@ -401,6 +406,7 @@ if(BUILD_UTIL)
     bitcoin_util
     univalue
   )
+  set_target_properties(bitcoin-util PROPERTIES OUTPUT_NAME bitcoinblu-util)
   install_binary_component(bitcoin-util HAS_MANPAGE)
 endif()
 

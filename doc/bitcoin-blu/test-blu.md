@@ -188,6 +188,8 @@ Regenerate when the Blu test peer set grows; the single curated seed above is en
 
 ## Migration
 
+Full operator guide: `doc/bitcoin-blu/migrate-28-to-32.1.md`.
+
 Upstream Bitcoin-Blu stores testnet data under `<datadir>/testnet3/` (selected with `-testnet` / `-chain=test-blu`). This app stores:
 
 - Bitcoin `test-btc` → `testnet3/`

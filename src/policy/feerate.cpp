@@ -6,8 +6,30 @@
 #include <consensus/amount.h>
 #include <policy/feerate.h>
 #include <tinyformat.h>
+#include <util/chaintype.h>
 
 #include <cstdlib>
+#include <mutex>
+#include <string>
+
+namespace {
+std::mutex g_currency_mutex;
+// Default BTC for tests/kernel before SelectParams; SelectParams sets BBLU on Blu chains.
+std::string g_currency_unit{"BTC"};
+} // namespace
+
+void SetCurrencyUnitForChain(ChainType chain)
+{
+    const std::string unit = (chain == ChainType::MAIN_BLU || chain == ChainType::TESTNET_BLU) ? "BBLU" : "BTC";
+    std::lock_guard<std::mutex> lock(g_currency_mutex);
+    g_currency_unit = unit;
+}
+
+std::string CurrencyUnit()
+{
+    std::lock_guard<std::mutex> lock(g_currency_mutex);
+    return g_currency_unit;
+}
 
 CFeeRate::CFeeRate(const CAmount& nFeePaid, int32_t virtual_bytes)
 {
@@ -38,7 +60,7 @@ std::string CFeeRate::ToString(FeeRateFormat fee_rate_format) const
         return strprintf("%s%d.%0*d %s/%s", sign, quotient, decimals, remainder, currency_unit, size_unit);
     };
     switch (fee_rate_format) {
-    case FeeRateFormat::BTC_KVB: return format_feerate(feerate_per_kvb, COIN, /*decimals=*/8, CURRENCY_UNIT, "kvB");
+    case FeeRateFormat::BTC_KVB: return format_feerate(feerate_per_kvb, COIN, /*decimals=*/8, CurrencyUnit(), "kvB");
     case FeeRateFormat::SAT_VB: return format_feerate(feerate_per_kvb, 1000, /*decimals=*/3, CURRENCY_ATOM, "vB");
     } // no default case, so the compiler can warn about missing cases
     assert(false);

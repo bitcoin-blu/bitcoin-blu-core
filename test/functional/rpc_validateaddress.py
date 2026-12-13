@@ -177,9 +177,10 @@ VALID_DATA = [
 class ValidateAddressMainTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
-        self.chain = ""  # main
+        # Bitcoin main DataDir is "" (root); product default chain is main-blu.
+        self.chain = ""
         self.num_nodes = 1
-        self.extra_args = [["-prune=899"]] * self.num_nodes
+        self.extra_args = [["-chain=main-btc", "-prune=899"]] * self.num_nodes
 
     def check_valid(self, addr, spk):
         info = self.nodes[0].validateaddress(addr)

@@ -32,7 +32,7 @@
 #include <utility>
 #include <variant>
 
-const char * const BITCOIN_CONF_FILENAME = "bitcoin.conf";
+const char * const BITCOIN_CONF_FILENAME = "bitcoinblu.conf";
 const char * const BITCOIN_SETTINGS_FILENAME = "settings.json";
 
 ArgsManager gArgs;
@@ -959,7 +959,8 @@ std::variant<ChainType, std::string> ArgsManager::GetChainArg() const
     if (fTestNet4) return ChainType::TESTNET4;
     if (fBlu) return ChainType::MAIN_BLU;
     if (fTestBlu) return ChainType::TESTNET_BLU;
-    return ChainType::MAIN;
+    // Default product chain is Blu mainnet (see doc/bitcoin-blu/branding.md).
+    return ChainType::MAIN_BLU;
 }
 
 bool ArgsManager::UseDefaultSection(const std::string& arg) const

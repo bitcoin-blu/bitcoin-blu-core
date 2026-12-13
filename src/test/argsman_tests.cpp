@@ -751,10 +751,10 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     std::string error;
 
     BOOST_CHECK(test_args.ParseParameters(0, argv_testnet4, error));
-    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-btc");
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-blu");
 
     BOOST_CHECK(test_args.ParseParameters(0, argv_testnet4, error));
-    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-btc");
+    BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "main-blu");
 
     BOOST_CHECK(test_args.ParseParameters(2, argv_testnet4, error));
     BOOST_CHECK_EQUAL(test_args.GetChainTypeString(), "testnet4");
@@ -1141,8 +1141,8 @@ BOOST_FIXTURE_TEST_CASE(util_ChainMerge, ChainMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <output>
-    // Updated when -testblu / chain-merge mutual-exclusion text changed.
-    BOOST_CHECK_EQUAL(out_sha_hex, "6b45b03277f257056c8d190f0a175ca45ec5e979c6565a5f51f7f53a1b44da7b");
+    // Updated when default chain became main-blu / chain-merge outputs changed.
+    BOOST_CHECK_EQUAL(out_sha_hex, "a2ef8f0856c789192bf96ad07959bd34d5b7be2c78fd74935232667904142f86");
 }
 
 BOOST_AUTO_TEST_CASE(util_ReadWriteSettings)

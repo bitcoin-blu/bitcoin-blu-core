@@ -48,7 +48,9 @@ enum class ChainType : btck_ChainType {
     TESTNET = btck_ChainType_TESTNET,
     TESTNET_4 = btck_ChainType_TESTNET_4,
     SIGNET = btck_ChainType_SIGNET,
-    REGTEST = btck_ChainType_REGTEST
+    REGTEST = btck_ChainType_REGTEST,
+    MAIN_BLU = btck_ChainType_MAIN_BLU,
+    TESTNET_BLU = btck_ChainType_TESTNET_BLU,
 };
 
 enum class SynchronizationState : btck_SynchronizationState {

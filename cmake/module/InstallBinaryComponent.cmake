@@ -23,8 +23,18 @@ function(install_binary_component component)
     COMPONENT ${component}
   )
   if(INSTALL_MAN AND IC_HAS_MANPAGE)
-    install(FILES ${PROJECT_SOURCE_DIR}/doc/man/${target_name}.1
+    # Prefer man page named after the installed binary (OUTPUT_NAME), fall back to target name.
+    get_target_property(man_basename ${target_name} OUTPUT_NAME)
+    if(NOT man_basename)
+      set(man_basename ${target_name})
+    endif()
+    set(man_page ${PROJECT_SOURCE_DIR}/doc/man/${man_basename}.1)
+    if(NOT EXISTS ${man_page})
+      set(man_page ${PROJECT_SOURCE_DIR}/doc/man/${target_name}.1)
+    endif()
+    install(FILES ${man_page}
       DESTINATION ${CMAKE_INSTALL_MANDIR}/man1
+      RENAME ${man_basename}.1
       COMPONENT ${component}
     )
   endif()

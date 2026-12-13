@@ -114,11 +114,10 @@ static std::string DummyAddress(const CChainParams &params)
         addr = "bc1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tq2jku9f";
         break;
     case ChainType::MAIN_BLU:
-        // Temporary placeholder until Qt branding lands (doc/bitcoin-blu/branding.md).
-        addr = "bb1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqxxxxxxxx";
+        // Invalid-checksum placeholder (same length pattern as MAIN bc1p…) for send UI examples.
+        addr = "bb1p6my3utxpm6q6gk96tyveaz8udye9t0a8wl9hwynhmhxwgw3j94rqxxxxxxxx";
         break;
     case ChainType::TESTNET_BLU:
-        // Temporary placeholder until Qt branding lands (doc/bitcoin-blu/branding.md).
         addr = "tt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqxxxxxxxx";
         break;
     case ChainType::SIGNET:
@@ -143,8 +142,12 @@ void setupAddressWidget(QValidatedLineEdit *widget, QWidget *parent)
     widget->setFont(fixedPitchFont());
     // We don't want translators to use own addresses in translations
     // and this is the only place, where this address is supplied.
-    widget->setPlaceholderText(QObject::tr("Enter a Bitcoin address (e.g. %1)").arg(
-        QString::fromStdString(DummyAddress(Params()))));
+    {
+        const ChainType chain = Params().GetChainType();
+        const bool blu = chain == ChainType::MAIN_BLU || chain == ChainType::TESTNET_BLU;
+        widget->setPlaceholderText(QObject::tr(blu ? "Enter a Bitcoin-Blu address (e.g. %1)" : "Enter a Bitcoin address (e.g. %1)")
+                                       .arg(QString::fromStdString(DummyAddress(Params()))));
+    }
     widget->setValidator(new BitcoinAddressEntryValidator(parent));
     widget->setCheckValidator(new BitcoinAddressCheckValidator(parent));
 }
@@ -156,9 +159,11 @@ void AddButtonShortcut(QAbstractButton* button, const QKeySequence& shortcut)
 
 bool parseBitcoinURI(const QUrl &uri, SendCoinsRecipient *out)
 {
-    // return if URI is not valid or is no bitcoin: URI
-    if(!uri.isValid() || uri.scheme() != QString("bitcoin"))
+    // Accept bitcoin: (legacy / Bitcoin chains) and bitcoinblu: (Blu chains).
+    if (!uri.isValid() ||
+        (uri.scheme() != QString("bitcoin") && uri.scheme() != QString("bitcoinblu"))) {
         return false;
+    }
 
     SendCoinsRecipient rv;
     rv.address = uri.path();
@@ -219,8 +224,11 @@ bool parseBitcoinURI(QString uri, SendCoinsRecipient *out)
 QString formatBitcoinURI(const SendCoinsRecipient &info)
 {
     bool bech_32 = info.address.startsWith(QString::fromStdString(Params().Bech32HRP() + "1"));
+    const ChainType chain = Params().GetChainType();
+    const bool blu_chain = chain == ChainType::MAIN_BLU || chain == ChainType::TESTNET_BLU;
+    const QString scheme = blu_chain ? QString("bitcoinblu") : QString("bitcoin");
 
-    QString ret = QString("bitcoin:%1").arg(bech_32 ? info.address.toUpper() : info.address);
+    QString ret = QString("%1:%2").arg(scheme).arg(bech_32 ? info.address.toUpper() : info.address);
     int paramCount = 0;
 
     if (info.amount)
@@ -457,7 +465,7 @@ bool openBitcoinConf()
 
     configFile.close();
 
-    /* Open bitcoin.conf with the associated application */
+    /* Open bitcoinblu.conf with the associated application */
     bool res = QDesktopServices::openUrl(QUrl::fromLocalFile(PathToQString(pathConfig)));
 #ifdef Q_OS_MACOS
     // Workaround for macOS-specific behavior; see #15409.

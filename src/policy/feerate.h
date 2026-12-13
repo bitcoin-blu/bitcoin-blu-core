@@ -8,6 +8,7 @@
 
 #include <consensus/amount.h>
 #include <serialize.h>
+#include <util/chaintype.h>
 #include <util/feefrac.h>
 #include <util/fees.h>
 
@@ -16,8 +17,16 @@
 #include <string>
 #include <type_traits>
 
-inline const std::string CURRENCY_UNIT = "BTC"; // One formatted unit
-inline const std::string CURRENCY_ATOM = "sat"; // One indivisible minimum value unit
+/** One formatted unit ticker: "BBLU" on Blu chains, "BTC" on Bitcoin chains. */
+std::string CurrencyUnit();
+/** Update ticker when the active chain is selected (called from SelectParams). */
+void SetCurrencyUnitForChain(ChainType chain);
+
+/** One indivisible minimum value unit (same atom on both coins). */
+inline const std::string CURRENCY_ATOM = "sat";
+
+// Compatibility alias used throughout RPC/help (evaluates at call site).
+#define CURRENCY_UNIT CurrencyUnit()
 
 enum class FeeRateFormat {
     BTC_KVB, //!< Use BTC/kvB fee rate unit

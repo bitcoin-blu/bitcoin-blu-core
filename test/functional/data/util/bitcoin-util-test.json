@@ -31,10 +31,17 @@
   },
   {
     "exec": "./bitcoin-util",
-    "args": ["getchainparams"],
+    "args": ["-chain=main-btc", "getchainparams"],
     "return_code": 0,
     "output_cmp": "getchainparams-mainnet.json",
-    "description": "getchainparams returns mainnet info"
+    "description": "getchainparams returns Bitcoin mainnet info"
+  },
+  {
+    "exec": "./bitcoin-util",
+    "args": ["getchainparams"],
+    "return_code": 0,
+    "output_cmp": "getchainparams-main-blu.json",
+    "description": "getchainparams default chain is main-blu"
   },
   {
     "exec": "./bitcoin-util",

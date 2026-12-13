@@ -127,7 +127,7 @@ Exact Core delta is upstream Bitcoin history `v28.*` → `v32.1`; this document 
 | Blu test in `testnet3/` | Move into `<datadir>/test-blu/` and start with `-testblu` |
 | Auto-migrate | None — documentation only |
 
-See `doc/bitcoin-blu/main-blu.md` and `doc/bitcoin-blu/test-blu.md`.
+See `doc/bitcoin-blu/migrate-28-to-32.1.md` (operator guide), `doc/bitcoin-blu/main-blu.md`, and `doc/bitcoin-blu/test-blu.md`.
 
 ## Summary
 
@@ -141,6 +141,7 @@ See `doc/bitcoin-blu/main-blu.md` and `doc/bitcoin-blu/test-blu.md`.
 
 ## Related
 
+- `doc/bitcoin-blu/migrate-28-to-32.1.md` — operator migration 28.x → 32.1
 - `doc/bitcoin-blu/main-blu.md` — main-blu specification
 - `doc/bitcoin-blu/test-blu.md` — test-blu specification
 - `doc/bitcoin-blu/btc-chain-name.md` — `main-btc` / `test-btc` rename

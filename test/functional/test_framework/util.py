@@ -333,18 +333,18 @@ def get_binary_paths(config):
     """Get paths of all binaries from environment variables or their default values"""
 
     paths = types.SimpleNamespace()
+    # Installed OUTPUT_NAME values (see doc/bitcoin-blu/branding.md).
     binaries = {
-        "bitcoin": "BITCOIN_BIN",
-        "bitcoind": "BITCOIND",
+        "bitcoinblu": "BITCOIN_BIN",
+        "bitcoinblu-d": "BITCOIND",
         "bench_bitcoin": "BITCOIN_BENCH",
-        "bitcoin-cli": "BITCOINCLI",
-        "bitcoin-util": "BITCOINUTIL",
-        "bitcoin-tx": "BITCOINTX",
+        "bitcoinblu-cli": "BITCOINCLI",
+        "bitcoinblu-util": "BITCOINUTIL",
+        "bitcoinblu-tx": "BITCOINTX",
         "bitcoin-chainstate": "BITCOINCHAINSTATE",
-        "bitcoin-wallet": "BITCOINWALLET",
+        "bitcoinblu-wallet": "BITCOINWALLET",
     }
-    # Set paths to bitcoin core binaries allowing overrides with environment
-    # variables.
+    # Set paths to binaries allowing overrides with environment variables.
     for binary, env_variable_name in binaries.items():
         default_filename = os.path.join(
             config["environment"]["BUILDDIR"],
@@ -511,7 +511,7 @@ def initialize_datadir(dirname, n, chain, disable_autoconnect=True):
     datadir = get_datadir_path(dirname, n)
     if not os.path.isdir(datadir):
         os.makedirs(datadir)
-    write_config(os.path.join(datadir, "bitcoin.conf"), n=n, chain=chain, disable_autoconnect=disable_autoconnect)
+    write_config(os.path.join(datadir, "bitcoinblu.conf"), n=n, chain=chain, disable_autoconnect=disable_autoconnect)
     os.makedirs(os.path.join(datadir, 'stderr'), exist_ok=True)
     os.makedirs(os.path.join(datadir, 'stdout'), exist_ok=True)
     return datadir
@@ -519,6 +519,7 @@ def initialize_datadir(dirname, n, chain, disable_autoconnect=True):
 
 def write_config(config_path, *, n, chain, extra_config="", disable_autoconnect=True):
     # Translate chain subdirectory name to config name
+    chain_kv = None  # optional "chain=<name>" (no boolean -<name>=1 flag)
     if chain == 'testnet3':
         chain_name_conf_arg = 'testnet'
         chain_name_conf_section = 'test-btc'
@@ -528,10 +529,21 @@ def write_config(config_path, *, n, chain, extra_config="", disable_autoconnect=
     elif chain == 'test-blu':
         chain_name_conf_arg = 'testblu'
         chain_name_conf_section = 'test-blu'
+    elif chain == 'main-btc':
+        # No -main-btc boolean; product default is main-blu so select explicitly.
+        chain_name_conf_arg = ''
+        chain_name_conf_section = 'main-btc'
+        chain_kv = 'main-btc'
+    elif chain == 'main-blu':
+        chain_name_conf_arg = 'blu'
+        chain_name_conf_section = 'main-blu'
     else:
+        # '' means product default (main-blu): no chain selector in conf.
         chain_name_conf_arg = chain
         chain_name_conf_section = chain
     with open(config_path, 'w') as f:
+        if chain_kv:
+            f.write(f"chain={chain_kv}\n")
         if chain_name_conf_arg:
             f.write("{}=1\n".format(chain_name_conf_arg))
         if chain_name_conf_section:
@@ -602,7 +614,7 @@ def get_temp_default_datadir(temp_dir: pathlib.Path) -> tuple[dict, pathlib.Path
 
 
 def append_config(datadir, options):
-    with open(os.path.join(datadir, "bitcoin.conf"), 'a') as f:
+    with open(os.path.join(datadir, "bitcoinblu.conf"), 'a') as f:
         for option in options:
             f.write(option + "\n")
 
@@ -610,8 +622,8 @@ def append_config(datadir, options):
 def get_auth_cookie(datadir, chain):
     user = None
     password = None
-    if os.path.isfile(os.path.join(datadir, "bitcoin.conf")):
-        with open(os.path.join(datadir, "bitcoin.conf"), 'r') as f:
+    if os.path.isfile(os.path.join(datadir, "bitcoinblu.conf")):
+        with open(os.path.join(datadir, "bitcoinblu.conf"), 'r') as f:
             for line in f:
                 if line.startswith("rpcuser="):
                     assert user is None  # Ensure that there is only one rpcuser line

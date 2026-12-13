@@ -856,6 +856,12 @@ btck_ChainParameters* btck_chain_parameters_create(const btck_ChainType chain_ty
     case btck_ChainType_REGTEST: {
         return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::RegTest().release()));
     }
+    case btck_ChainType_MAIN_BLU: {
+        return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::MainBlu().release()));
+    }
+    case btck_ChainType_TESTNET_BLU: {
+        return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::TestBlu().release()));
+    }
     }
     assert(false);
 }

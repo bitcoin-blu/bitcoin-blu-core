@@ -18,12 +18,13 @@ class UacommentTest(BitcoinTestFramework):
 
     def run_test(self):
         self.log.info("test multiple -uacomment")
-        test_uacomment = self.nodes[0].getnetworkinfo()["subversion"][-12:-1]
-        assert_equal(test_uacomment, "(testnode0)")
+        # Built-in product marker "bblu:1" is always first (see branding).
+        subver = self.nodes[0].getnetworkinfo()["subversion"]
+        assert_equal(subver[-20:-1], "(bblu:1; testnode0)")  # len 19
 
         self.restart_node(0, ["-uacomment=foo"])
-        foo_uacomment = self.nodes[0].getnetworkinfo()["subversion"][-17:-1]
-        assert_equal(foo_uacomment, "(testnode0; foo)")
+        subver = self.nodes[0].getnetworkinfo()["subversion"]
+        assert_equal(subver[-25:-1], "(bblu:1; testnode0; foo)")  # len 24
 
         self.log.info("test -uacomment max length")
         self.stop_node(0)

@@ -5,12 +5,19 @@
 #include <qt/bitcoinunits.h>
 
 #include <consensus/amount.h>
+#include <policy/feerate.h>
 
 #include <QStringList>
 
 #include <cassert>
 
 static constexpr auto MAX_DIGITS_BTC = 16;
+
+static bool IsBluDisplayChain()
+{
+    // Follow SelectParams via CurrencyUnit() (not gArgs defaults, which are main-blu).
+    return CurrencyUnit() == "BBLU";
+}
 
 BitcoinUnits::BitcoinUnits(QObject *parent):
         QAbstractListModel(parent),
@@ -30,10 +37,11 @@ QList<BitcoinUnit> BitcoinUnits::availableUnits()
 
 QString BitcoinUnits::longName(Unit unit)
 {
+    const bool blu = IsBluDisplayChain();
     switch (unit) {
-    case Unit::BTC: return QString("BTC");
-    case Unit::mBTC: return QString("mBTC");
-    case Unit::uBTC: return QString::fromUtf8("µBTC (bits)");
+    case Unit::BTC: return blu ? QString("BBLU") : QString("BTC");
+    case Unit::mBTC: return blu ? QString("mBBLU") : QString("mBTC");
+    case Unit::uBTC: return blu ? QString::fromUtf8("µBBLU (bits)") : QString::fromUtf8("µBTC (bits)");
     case Unit::SAT: return QString("Satoshi (sat)");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
@@ -52,10 +60,11 @@ QString BitcoinUnits::shortName(Unit unit)
 
 QString BitcoinUnits::description(Unit unit)
 {
+    const bool blu = IsBluDisplayChain();
     switch (unit) {
-    case Unit::BTC: return QString("Bitcoins");
-    case Unit::mBTC: return QString("Milli-Bitcoins (1 / 1" THIN_SP_UTF8 "000)");
-    case Unit::uBTC: return QString("Micro-Bitcoins (bits) (1 / 1" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000)");
+    case Unit::BTC: return blu ? QString("Bitcoin-Blu (BBLU)") : QString("Bitcoins");
+    case Unit::mBTC: return blu ? QString("Milli-BBLU (1 / 1" THIN_SP_UTF8 "000)") : QString("Milli-Bitcoins (1 / 1" THIN_SP_UTF8 "000)");
+    case Unit::uBTC: return blu ? QString("Micro-BBLU (bits) (1 / 1" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000)") : QString("Micro-Bitcoins (bits) (1 / 1" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000)");
     case Unit::SAT: return QString("Satoshi (sat) (1 / 100" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000)");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
